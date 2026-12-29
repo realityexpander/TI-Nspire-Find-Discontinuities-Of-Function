@@ -1,0 +1,71 @@
+Define LibPriv fdraw(s,t)=Func
+© Bind x numerically before calling expr.
+© Fallback for native expressions beyond the arithmetic parser.
+ Local v,numtxt,txt,idx,firstpos,bad,vtxt
+ bad:=10^90
+ If dim(s)=0 Then
+  Return bad
+ EndIf
+© Parentheses preserve powers and signs at negative x.
+ If abs(t)<0.000001 Then
+  numtxt:=format(abs(t),"S12")
+ Else
+  numtxt:=format(abs(t),"F12")
+ EndIf
+ If t<0 Then
+  numtxt:="0-"&numtxt
+ EndIf
+ numtxt:="("&numtxt&")"
+ firstpos:=1
+ txt:=""
+ idx:=inString(s,"x")
+ While idx>0
+  If idx>firstpos Then
+   txt:=txt&mid(s,firstpos,idx-firstpos)
+  EndIf
+© Preserve the x inside named functions.
+  If idx>1 Then
+   If inString("abcdefghijklmnopqrstuvwxyz",mid(s,idx-1,1))>0 Then
+    txt:=txt&"x"
+   Else
+    txt:=txt&numtxt
+   EndIf
+  Else
+   txt:=txt&numtxt
+  EndIf
+  firstpos:=idx+1
+  idx:=0
+  If firstpos≤dim(s) Then
+   idx:=inString(s,"x",firstpos)
+  EndIf
+ EndWhile
+ If firstpos≤dim(s) Then
+  txt:=txt&mid(s,firstpos,dim(s)-firstpos+1)
+ EndIf
+© Reject undefined, nonreal and out-of-range results before use.
+ v:=approx(expr(txt))
+ vtxt:=string(v)
+ If inString(vtxt,"undef")>0 Then
+  Return bad
+ EndIf
+ If inString(vtxt,"∞")>0 Then
+  Return bad
+ EndIf
+ If getType(v)="LIST" Then
+  Return bad
+ EndIf
+ If getType(v)="MAT" Then
+  Return bad
+ EndIf
+ If getType(v)="STR" Then
+  Return bad
+ EndIf
+ If imag(v)≠0 Then
+  Return bad
+ EndIf
+ v:=real(v)
+ If abs(v)<bad Then
+  Return v
+ EndIf
+ Return bad
+EndFunc

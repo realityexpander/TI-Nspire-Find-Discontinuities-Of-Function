@@ -1,0 +1,149 @@
+Define LibPriv fdcode(s)=Func
+© Read each expression once and store numbers and operations in postfix order.
+© A zero precedes a constant. One means x. Codes 2 through 6 are binary.
+ Local n,j,ch,lev,splitat,opid,bestp,prec,kk,lp,rp
+ Local nm,names,place,dd,z,seen,unary,firstop
+ n:=dim(s)
+ If n=0 Then
+  Return {}
+ EndIf
+ If s="x" Then
+  Return {1}
+ EndIf
+ If s="e" Then
+  Return {0,}
+ EndIf
+ If s="π" Then
+  Return {0,π}
+ EndIf
+© Split at the weakest top-level operator. Powers associate to the right.
+ lev:=0
+ splitat:=0
+ bestp:=9
+ firstop:=0
+ For j,1,n
+  ch:=mid(s,j,1)
+  If ch="(" Then
+   If lev=0 Then
+    firstop:=j
+   EndIf
+   lev:=lev+1
+  ElseIf ch=")" Then
+   lev:=lev-1
+   If lev<0 Then
+    Return {}
+   EndIf
+  ElseIf lev=0 Then
+   kk:=inString("+-*/^",ch)
+   If kk>0 Then
+    unary:=0
+    If j=1 Then
+     unary:=1
+    ElseIf inString("+-*/^",mid(s,j-1,1))>0 Then
+     unary:=1
+    EndIf
+    If unary=0 Then
+     prec:=1
+     If kk>2 Then
+      prec:=2
+     EndIf
+     If kk=5 Then
+      prec:=3
+      If bestp=3 Then
+       prec:=10
+      EndIf
+     EndIf
+     If prec≤bestp Then
+      splitat:=j
+      bestp:=prec
+      opid:=kk+1
+     EndIf
+    EndIf
+   EndIf
+  EndIf
+ EndFor
+ If lev≠0 Then
+  Return {}
+ EndIf
+© Unary minus applies after powers.
+ If bestp>2 Then
+  If inString("+-",left(s,1))>0 Then
+   If n<2 Then
+    Return {}
+   EndIf
+   lp:=fdcode(mid(s,2,n-1))
+   If dim(lp)=0 Then
+    Return {}
+   EndIf
+   If left(s,1)="-" Then
+    Return augment(lp,{7})
+   EndIf
+   Return lp
+  EndIf
+ EndIf
+ If splitat>0 Then
+  If splitat=n Then
+   Return {}
+  EndIf
+  lp:=fdcode(left(s,splitat-1))
+  If dim(lp)=0 Then
+   Return {}
+  EndIf
+  rp:=fdcode(mid(s,splitat+1,n-splitat))
+  If dim(rp)=0 Then
+   Return {}
+  EndIf
+  Return augment(augment(lp,rp),{opid})
+ EndIf
+© A parenthesized group or a single-argument function.
+ If firstop>0 Then
+  If right(s,1)≠")" Then
+   Return {}
+  EndIf
+  If firstop+1≥n Then
+   Return {}
+  EndIf
+  lp:=fdcode(mid(s,firstop+1,n-firstop-1))
+  If dim(lp)=0 Then
+   Return {}
+  EndIf
+  If firstop=1 Then
+   Return lp
+  EndIf
+  nm:=left(s,firstop-1)
+  names:={"√","abs","sin","cos","tan","ln","log","sec","csc","cot","exp","floor","arctan","atan"}
+  For j,1,dim(names)
+   If nm=names[j] Then
+    Return augment(lp,{7+j})
+   EndIf
+  EndFor
+  Return {}
+ EndIf
+© Read integer or decimal digits without expr or display rounding.
+ place:=0
+ seen:=0
+ z:=0
+ For j,1,n
+  ch:=mid(s,j,1)
+  If ch="." Then
+   If place>0 Then
+    Return {}
+   EndIf
+   place:=1
+  Else
+   dd:=inString("0123456789",ch)
+   If dd=0 Then
+    Return {}
+   EndIf
+   seen:=1
+   z:=10*z+dd-1
+   If place>0 Then
+    place:=10*place
+   EndIf
+  EndIf
+ EndFor
+ If seen=0 Then
+  Return {}
+ EndIf
+ Return {0,z/max(1,place)}
+EndFunc

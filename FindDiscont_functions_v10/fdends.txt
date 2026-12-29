@@ -1,0 +1,123 @@
+Define LibPriv fdends(ops,report)=Func
+© Check both ends directly with the finite scanner's numeric evaluator.
+ Local ls,rs,lv,rv,sidev,sgnv,j,k,expv,runv,modev
+ Local xpos,svals,tval,yval,okv,errv,aval,scalev
+ Local da,db,dc,dd,epsv
+ ls:=0
+ rs:=0
+ lv:=0
+ rv:=0
+ expv:=0
+© Only exponential expressions need a smaller overflow probe.
+ If getType(ops)="LIST" Then
+  k:=1
+  While k≤dim(ops)
+   If ops[k]=18 Then
+    expv:=1
+   EndIf
+   If ops[k]=0 Then
+    k:=k+1
+   EndIf
+   k:=k+1
+  EndWhile
+ EndIf
+ For sidev,1,2
+  sgnv:=2*sidev-3
+  modev:=1
+  errv:=0
+  For runv,1,2
+   If modev=1 Then
+    xpos:={1031.37,1729.81,100003.21,161803.47,10000019.62}
+    xpos:=augment(xpos,{17320511.13,1000000007.35,1414213561.71,10000000019.24})
+   ElseIf modev=2 Then
+    xpos:={9.13,14.72,23.57,34.19,49.31,65.71,93.43,127.67,181.21}
+   Else
+    xpos:={10000019,17320511,1000000007,1414213561}
+    xpos:=augment(xpos,{10^11+3,161803398877,10^13+7,17320508075689,10^14+19})
+   EndIf
+   svals:=newList(9)
+   errv:=0
+   For j,1,9
+    tval:=sgnv*approx(xpos[j])
+    okv:=0
+    yval:=fdv(ops,tval)
+    If inString(string(yval),"undef")>0 Then
+     errv:=1
+    ElseIf abs(yval)<10^89 Then
+     svals[j]:=yval
+     okv:=1
+    EndIf
+    If okv=0 Then
+     Exit
+    EndIf
+   EndFor
+   If okv=0 Then
+    If expv=0 Then
+     Exit
+    EndIf
+    modev:=2
+   Else
+© Reject flat-looking samples whose differences do not shrink.
+    aval:=svals[9]
+    scalev:=max(1,abs(aval))
+    epsv:=abs(aval)/10^12
+    da:=max(abs(svals[1]-aval),abs(svals[2]-aval))
+    db:=max(abs(svals[3]-aval),abs(svals[4]-aval))
+    dc:=max(abs(svals[5]-aval),abs(svals[6]-aval))
+    dd:=max(abs(svals[7]-aval),abs(svals[8]-aval))
+    If dc>0.5*da+epsv Then
+     Exit
+    EndIf
+    If dd>0.3*dc+epsv Then
+     Exit
+    EndIf
+    If dc>0.35*db+epsv Then
+     Exit
+    EndIf
+    modev:=3
+    If dd≤scalev/10^6 Then
+     If dc≤0.0001*scalev Then
+      If abs(aval)<1/10^6 Then
+       If abs(aval)<0.05*max(abs(svals[5]),abs(svals[6])) Then
+        aval:=0
+       EndIf
+      ElseIf abs(aval)≥0.001 Then
+       aval:=round(aval,6)
+      EndIf
+© Only an accepted sample set can change the numeric flags.
+      If sidev=1 Then
+       lv:=aval
+       ls:=1
+      Else
+       rv:=aval
+       rs:=1
+      EndIf
+      Exit
+     EndIf
+    EndIf
+   EndIf
+  EndFor
+  If errv=1 Then
+   If sidev=1 Then
+    report:=augment(report,{"HA -∞ check unavailable"})
+   Else
+    report:=augment(report,{"HA +∞ check unavailable"})
+   EndIf
+  EndIf
+ EndFor
+ If ls+rs=2 Then
+  If lv=rv Then
+   Return augment(report,{"HA both y≈"&string(lv)})
+  EndIf
+ EndIf
+ If ls=1 Then
+  report:=augment(report,{"HA -∞ y≈"&string(lv)})
+ EndIf
+ If rs=1 Then
+  report:=augment(report,{"HA +∞ y≈"&string(rv)})
+ EndIf
+ If dim(report)=1 Then
+  Return report[1]
+ EndIf
+ Return report
+EndFunc

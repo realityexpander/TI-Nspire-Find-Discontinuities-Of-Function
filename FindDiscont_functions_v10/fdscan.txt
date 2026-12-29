@@ -1,0 +1,47 @@
+Define LibPriv fdscan(s,a,b,known)=Func
+© Look for transitions between valid and invalid values and sharp changes.
+ Local out,h,i,xfirst,xnext,vfirst,vnext,q,c,j,skipv,used,bad
+ out:={}
+ h:=(b-a)/160
+ bad:=10^90
+ xfirst:=a
+ vfirst:=fdv(s,a)
+ used:=0
+ If vfirst<bad Then
+  used:=1
+ EndIf
+ For i,1,160
+  xnext:=a+i*h
+  vnext:=fdv(s,xnext)
+  If vnext<bad Then
+   used:=used+1
+  EndIf
+  q:=0
+  If max(vfirst,vnext)<bad Then
+   q:=abs(vnext-vfirst)/(1+abs(vfirst)+abs(vnext))
+  ElseIf min(vfirst,vnext)<bad Then
+   q:=1
+  EndIf
+© Skip cells already covered by a structural candidate.
+  If q>0.35 Then
+   skipv:=0
+   If dim(known)>0 Then
+    For j,1,dim(known)
+     If abs(known[j]-(xfirst+xnext)/2)≤1.6*h Then
+      skipv:=1
+     EndIf
+    EndFor
+   EndIf
+   If skipv=0 Then
+    c:=fdloc(s,xfirst,xnext)
+    If fdidx(out,c)=0 Then
+     out:=augment(out,{c})
+    EndIf
+   EndIf
+  EndIf
+  xfirst:=xnext
+  vfirst:=vnext
+ EndFor
+© Leading count distinguishes a missing real domain from continuity.
+ Return augment({used},out)
+EndFunc

@@ -1,0 +1,53 @@
+Define LibPriv fdbis(g,a,b)=Func
+© Return the zero of a sign-changing interval or the invalid marker.
+ Local i,m,ya,yb,ym,scalev,bad
+ bad:=10^90
+ ya:=fdv(g,a)
+ yb:=fdv(g,b)
+ If max(ya,yb)≥bad Then
+  Return bad
+ EndIf
+ If ya=0 Then
+  Return a
+ EndIf
+ If yb=0 Then
+  Return b
+ EndIf
+© The endpoints must lie on opposite sides of zero.
+ If min(ya,yb)>0 Then
+  Return bad
+ EndIf
+ If max(ya,yb)<0 Then
+  Return bad
+ EndIf
+ scalev:=min(abs(ya),abs(yb))
+ For i,1,46
+  m:=(a+b)/2
+  ym:=fdv(g,m)
+  If ym≥bad Then
+   Return bad
+  EndIf
+  If ym=0 Then
+   Return m
+  EndIf
+© Replace the endpoint on the same side as the midpoint.
+  If min(ya,ym)>0 Then
+   a:=m
+   ya:=ym
+  ElseIf max(ya,ym)<0 Then
+   a:=m
+   ya:=ym
+  Else
+   b:=m
+   yb:=ym
+  EndIf
+ EndFor
+© Reject sign changes that grow near a pole.
+ If min(abs(ya),abs(yb))>scalev/10^6 Then
+  Return bad
+ EndIf
+ If abs(ya)≤abs(yb) Then
+  Return a
+ EndIf
+ Return b
+EndFunc

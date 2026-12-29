@@ -1,0 +1,76 @@
+Define LibPriv fdroots(g,a,b)=Func
+© Search for real zeros of a denominator or domain expression.
+ Local out,n,h,i,xprev,xfirst,xnext,vprev,vfirst,vnext,r,ops,bad,lowv,highv
+ out:={}
+ If inString(g,"x")=0 Then
+  Return out
+ EndIf
+ If g="x" Then
+  If a≤0 Then
+   If b≥0 Then
+    Return {0}
+   EndIf
+  EndIf
+  Return out
+ EndIf
+ ops:=fdcode(g)
+ If dim(ops)=0 Then
+  ops:=g
+ EndIf
+ n:=160
+ h:=(b-a)/n
+ bad:=10^90
+ xfirst:=a
+ xprev:=a
+ vprev:=bad
+© A sample is one number. No list index or Boolean flag is needed.
+ vfirst:=fdv(ops,a)
+ If vfirst=0 Then
+  out:={a}
+ EndIf
+ For i,1,n
+  xnext:=a+i*h
+  vnext:=fdv(ops,xnext)
+  r:=bad
+  If vnext=0 Then
+   If vfirst≠0 Then
+    r:=xnext
+   EndIf
+  ElseIf max(vfirst,vnext)<bad Then
+© Refine only a strictly negative and a strictly positive pair.
+   If min(vfirst,vnext)<0 Then
+    If max(vfirst,vnext)>0 Then
+     r:=fdbis(ops,xfirst,xnext)
+    EndIf
+   EndIf
+  EndIf
+  If r<bad Then
+   If fdidx(out,r)=0 Then
+    out:=augment(out,{r})
+   EndIf
+  EndIf
+© Exact zeros were recorded above. Check only nonzero triples
+© entirely above or below the axis for a root without a crossing.
+  highv:=max(vprev,max(vfirst,vnext))
+  If highv<bad Then
+   lowv:=min(vprev,min(vfirst,vnext))
+   If abs(vfirst)<abs(vprev) Then
+    If abs(vfirst)≤abs(vnext) Then
+     If max(lowv,0-highv)>0 Then
+      r:=fdminzero(ops,xprev,xnext)
+      If r<bad Then
+       If fdidx(out,r)=0 Then
+        out:=augment(out,{r})
+       EndIf
+      EndIf
+     EndIf
+    EndIf
+   EndIf
+  EndIf
+  xprev:=xfirst
+  vprev:=vfirst
+  xfirst:=xnext
+  vfirst:=vnext
+ EndFor
+ Return out
+EndFunc

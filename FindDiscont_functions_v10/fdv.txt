@@ -1,0 +1,127 @@
+Define LibPriv fdv(ops,t)=Func
+© Return one real number. Reserve 10^90 for an invalid sample.
+© The numeric path never evaluates a string or returns a status list.
+ Local stk,k,j,tag,y,rhs,bad,co,si
+ bad:=10^90
+ If getType(ops)="STR" Then
+  Return fdraw(ops,t)
+ EndIf
+ If dim(ops)=0 Then
+  Return bad
+ EndIf
+ stk:=newList(dim(ops))
+ k:=0
+ j:=1
+ While j≤dim(ops)
+  tag:=ops[j]
+  If tag=0 Then
+   j:=j+1
+   k:=k+1
+   stk[k]:=ops[j]
+  ElseIf tag=1 Then
+   k:=k+1
+   stk[k]:=t
+  Else
+   If tag≤6 Then
+    rhs:=stk[k]
+    k:=k-1
+   EndIf
+   y:=stk[k]
+© Reject undefined operations before calculating a value.
+   If tag=2 Then
+    y:=y+rhs
+   ElseIf tag=3 Then
+    y:=y-rhs
+   ElseIf tag=4 Then
+    y:=y*rhs
+   ElseIf tag=5 Then
+    If rhs=0 Then
+     Return bad
+    EndIf
+    y:=y/rhs
+   ElseIf tag=6 Then
+    If y=0 Then
+     If rhs≤0 Then
+      Return bad
+     EndIf
+    Else
+     If rhs*log(abs(y))≥89 Then
+      Return bad
+     EndIf
+    EndIf
+    If y<0 Then
+     If rhs≠int(rhs) Then
+      Return bad
+     EndIf
+    EndIf
+    y:=y^rhs
+   ElseIf tag=7 Then
+    y:=0-y
+   ElseIf tag=8 Then
+    If y<0 Then
+     Return bad
+    EndIf
+    y:=√(y)
+   ElseIf tag=9 Then
+    y:=abs(y)
+   ElseIf tag=10 Then
+    y:=sin(y)
+   ElseIf tag=11 Then
+    y:=cos(y)
+   ElseIf tag=12 Then
+    co:=cos(y)
+    If co=0 Then
+     Return bad
+    EndIf
+    y:=sin(y)/co
+   ElseIf tag=13 Then
+    If y≤0 Then
+     Return bad
+    EndIf
+    y:=ln(y)
+   ElseIf tag=14 Then
+    If y≤0 Then
+     Return bad
+    EndIf
+    y:=log(y)
+   ElseIf tag=15 Then
+    co:=cos(y)
+    If co=0 Then
+     Return bad
+    EndIf
+    y:=1/co
+   ElseIf tag=16 Then
+    si:=sin(y)
+    If si=0 Then
+     Return bad
+    EndIf
+    y:=1/si
+   ElseIf tag=17 Then
+    si:=sin(y)
+    If si=0 Then
+     Return bad
+    EndIf
+    y:=cos(y)/si
+   ElseIf tag=18 Then
+    If y>205 Then
+     Return bad
+    EndIf
+    If y<0-680 Then
+     y:=0
+    Else
+     y:=^y
+    EndIf
+   ElseIf tag=19 Then
+    y:=floor(y)
+   ElseIf tag≥20 Then
+    y:=fdatan(y)
+   EndIf
+   If abs(y)≥bad Then
+    Return bad
+   EndIf
+   stk[k]:=y
+  EndIf
+  j:=j+1
+ EndWhile
+ Return stk[1]
+EndFunc

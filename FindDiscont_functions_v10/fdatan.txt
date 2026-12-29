@@ -1,0 +1,26 @@
+Define LibPriv fdatan(t)=Func
+© Arctangent in radians. Reduce twice by the half-angle identity.
+ Local u,j,v,acc,term
+ u:=abs(t)
+ If u>1 Then
+  u:=1/u
+ EndIf
+ For j,1,2
+  u:=u/(1+√(1+u^2))
+ EndFor
+ v:=0-u^2
+ term:=u
+ acc:=u
+ For j,1,9
+  term:=term*v
+  acc:=acc+term/(2*j+1)
+ EndFor
+ acc:=4*acc
+ If abs(t)>1 Then
+  acc:=π/2-acc
+ EndIf
+ If t<0 Then
+  acc:=0-acc
+ EndIf
+ Return acc
+EndFunc

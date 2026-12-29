@@ -1,0 +1,41 @@
+Define LibPriv fddens(s)=Func
+© Extract denominator expressions that follow each "/" character.
+© Parentheses are tracked so complete denominator groups are retained.
+ Local out,n,i,j,startv,endv,lev,ch
+ out:={}
+ n:=dim(s)
+ For i,1,n
+  If mid(s,i,1)="/" Then
+   startv:=i+1
+   If startv≤n Then
+    j:=startv
+    lev:=0
+    While j≤n
+     ch:=mid(s,j,1)
+     If ch="(" Then
+      lev:=lev+1
+     ElseIf ch=")" Then
+      If lev=0 Then
+       Exit
+      Else
+       lev:=lev-1
+      EndIf
+     EndIf
+     If j>startv Then
+      If lev=0 Then
+       If inString("+-*/,",ch)>0 Then
+        Exit
+       EndIf
+      EndIf
+     EndIf
+     j:=j+1
+    EndWhile
+    endv:=j-1
+    If endv≥startv Then
+     out:=augment(out,{mid(s,startv,endv-startv+1)})
+    EndIf
+   EndIf
+  EndIf
+ EndFor
+ Return out
+EndFunc

@@ -1,0 +1,27 @@
+Define LibPriv fdminzero(g,a,b)=Func
+© Minimize the absolute value to refine an even-multiplicity root.
+ Local i,mfirst,mnext,vfirst,vnext,c,v,va,vb,bad
+ bad:=10^90
+ va:=fdv(g,a)
+ vb:=fdv(g,b)
+ For i,1,58
+  mfirst:=a+(b-a)/3
+  mnext:=b-(b-a)/3
+  vfirst:=fdv(g,mfirst)
+  vnext:=fdv(g,mnext)
+  If max(vfirst,vnext)≥bad Then
+   Return bad
+  EndIf
+  If abs(vfirst)≤abs(vnext) Then
+   b:=mnext
+  Else
+   a:=mfirst
+  EndIf
+ EndFor
+ c:=(a+b)/2
+ v:=fdv(g,c)
+ If abs(v)<max(abs(va),abs(vb))/10^10 Then
+  Return c
+ EndIf
+ Return bad
+EndFunc

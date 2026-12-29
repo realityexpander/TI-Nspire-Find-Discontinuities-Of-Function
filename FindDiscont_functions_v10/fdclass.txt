@@ -1,0 +1,143 @@
+Define LibPriv fdclass(s,c,a,b,forcedv)=Func
+© Classify behavior near candidate point "c".
+© Return codes:
+© "0" = continuous false alarm
+© "1" = hole or removable discontinuity
+© "2" = jump discontinuity
+© "3" = vertical asymptote or infinite discontinuity
+© "4" = one-sided domain boundary
+© "5" = unresolved or oscillatory behavior
+ Local bad,widthv,h,lfirst,lnext,llast,rfirst,rnext,rlast,cv
+ Local ls,rs,leftinf,rightinf,leftbad,rightbad
+ Local dfirst,dnext,tol,L,R,est
+ bad:=10^90
+ widthv:=b-a
+© Choose a local step size based on the interval and candidate magnitude.
+ h:=min(widthv/200,0.05*(1+abs(c)))
+© Probe both sides even at a scan endpoint.
+ If h≤1/10^(12)*(1+abs(c)) Then
+  Return {4,0,0,0}
+ EndIf
+ h:=h/100
+© Sample three progressively closer points on each side.
+ lfirst:=fdv(s,c-h)
+ rfirst:=fdv(s,c+h)
+ h:=h/10
+ lnext:=fdv(s,c-h)
+ rnext:=fdv(s,c+h)
+ h:=h/10
+ llast:=fdv(s,c-h)
+ rlast:=fdv(s,c+h)
+ L:=0
+ R:=0
+ If llast<bad Then
+  L:=llast
+ EndIf
+ If rlast<bad Then
+  R:=rlast
+ EndIf
+ ls:=0
+ rs:=0
+ leftinf:=0
+ rightinf:=0
+ leftbad:=0
+ rightbad:=0
+© Detect sides that remain undefined.
+ If min(lfirst,min(lnext,llast))=bad Then
+  leftbad:=1
+ EndIf
+ If min(rfirst,min(rnext,rlast))=bad Then
+  rightbad:=1
+ EndIf
+© Test the left side for finite convergence or unbounded growth.
+ If max(lfirst,max(lnext,llast))<bad Then
+  dfirst:=abs(lnext-lfirst)
+  dnext:=abs(llast-lnext)
+  If dnext≤0.35*dfirst+1/10^(7)*(1+abs(llast)) Then
+   ls:=1
+  EndIf
+  If abs(llast)>abs(lnext) Then
+   If abs(lnext)>abs(lfirst) Then
+    If min(abs(llast)-3*abs(lnext),abs(lnext)-3*abs(lfirst)-1/10^(12))>0 Then
+     leftinf:=1
+    ElseIf dnext≥0.5*dfirst Then
+     If abs(llast)>8 Then
+      leftinf:=1
+     EndIf
+    EndIf
+   EndIf
+  EndIf
+ EndIf
+© Test the right side for finite convergence or unbounded growth.
+ If max(rfirst,max(rnext,rlast))<bad Then
+  dfirst:=abs(rnext-rfirst)
+  dnext:=abs(rlast-rnext)
+  If dnext≤0.35*dfirst+1/10^(7)*(1+abs(rlast)) Then
+   rs:=1
+  EndIf
+  If abs(rlast)>abs(rnext) Then
+   If abs(rnext)>abs(rfirst) Then
+    If min(abs(rlast)-3*abs(rnext),abs(rnext)-3*abs(rfirst)-1/10^(12))>0 Then
+     rightinf:=1
+    ElseIf dnext≥0.5*dfirst Then
+     If abs(rlast)>8 Then
+      rightinf:=1
+     EndIf
+    EndIf
+   EndIf
+  EndIf
+ EndIf
+© Classify infinite behavior first.
+ If leftinf+rightinf>0 Then
+  Return {3,L,R,leftbad+rightbad}
+ EndIf
+© Classify one-sided domain boundaries.
+ If leftbad=1 Then
+  If rs=1 Then
+   Return {4,L,R,0}
+  EndIf
+ EndIf
+ If rightbad=1 Then
+  If ls=1 Then
+   Return {4,L,R,0}
+  EndIf
+ EndIf
+ If leftbad=1 Then
+  If rightbad=1 Then
+   Return {0,0,0,0}
+  EndIf
+ EndIf
+ If leftbad+rightbad>0 Then
+  Return {5,L,R,0}
+ EndIf
+© Compare finite left and right limits.
+ If ls=1 Then
+  If rs=1 Then
+© Extrapolate smooth sides to reduce slope bias.
+   L:=(10*L-lnext)/9
+   R:=(10*R-rnext)/9
+   tol:=1/10^(5)*(1+abs(L)+abs(R))
+   If abs(L-R)≤tol Then
+    est:=(L+R)/2
+© "forcedv=1" marks a structurally known singular candidate.
+    If forcedv=1 Then
+     Return {1,L,R,est}
+    EndIf
+    cv:=fdv(s,c)
+    If cv=bad Then
+     Return {1,L,R,est}
+    EndIf
+    If abs(cv-est)>10*tol Then
+     Return {1,L,R,est}
+    EndIf
+    Return {0,L,R,est}
+   Else
+    If abs(L-llast)+abs(R-rlast)>0.1*abs(L-R) Then
+     Return {5,L,R,0}
+    EndIf
+    Return {2,L,R,0}
+   EndIf
+  EndIf
+ EndIf
+ Return {5,L,R,0}
+EndFunc

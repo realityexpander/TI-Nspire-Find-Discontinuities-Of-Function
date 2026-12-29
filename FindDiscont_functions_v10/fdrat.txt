@@ -1,0 +1,164 @@
+Define LibPriv fdrat(ops,lo,hi)=Func
+© Compare the orders of zeros for ratios through degree two.
+© Return an empty list to use the general scanner for other forms.
+ Local aa,bb,cc,j,k,tag,u,v,w,z,n,fac
+ Local pa,pb,pc,qa,qb,qc,disc,roots,c,dbl,pval,qder,pder
+ Local ha,plain
+ Local msg,report,locstr,limval,tiny,mag
+ n:=dim(ops)
+ If n=0 Then
+  Return {}
+ EndIf
+ aa:=newList(n)
+ bb:=newList(n)
+ cc:=newList(n)
+ k:=0
+ j:=1
+© Each stack entry represents a*x^2+b*x+c.
+ While j≤n
+  tag:=ops[j]
+  If tag≤1 Then
+   k:=k+1
+   aa[k]:=0
+   bb[k]:=tag
+   cc[k]:=0
+   If tag=0 Then
+    j:=j+1
+    cc[k]:=ops[j]
+   EndIf
+  ElseIf tag=7 Then
+   aa[k]:=0-aa[k]
+   bb[k]:=0-bb[k]
+   cc[k]:=0-cc[k]
+  ElseIf tag=8 Then
+   If abs(aa[k])+abs(bb[k])>0 Then
+    Return {}
+   EndIf
+   If cc[k]<0 Then
+    Return {}
+   EndIf
+   cc[k]:=√(cc[k])
+  ElseIf tag>8 Then
+   Return {}
+  Else
+   u:=aa[k]
+   v:=bb[k]
+   w:=cc[k]
+   k:=k-1
+   If tag≤3 Then
+    fac:=5-2*tag
+    aa[k]:=aa[k]+fac*u
+    bb[k]:=bb[k]+fac*v
+    cc[k]:=cc[k]+fac*w
+   ElseIf tag=4 Then
+    If abs(aa[k]*u)+abs(aa[k]*v)+abs(bb[k]*u)>0 Then
+     Return {}
+    EndIf
+    aa[k]:=aa[k]*w+bb[k]*v+cc[k]*u
+    bb[k]:=bb[k]*w+cc[k]*v
+    cc[k]:=cc[k]*w
+   ElseIf tag=5 Then
+    If j≠n Then
+     Return {}
+    EndIf
+    qa:=u
+    qb:=v
+    qc:=w
+    Exit
+   Else
+    If abs(u)+abs(v)+abs(w-2)+abs(aa[k])>0 Then
+     Return {}
+    EndIf
+    aa[k]:=bb[k]^2
+    bb[k]:=2*bb[k]*cc[k]
+    cc[k]:=cc[k]^2
+   EndIf
+  EndIf
+  j:=j+1
+ EndWhile
+ If j>n Then
+  qa:=0
+  qb:=0
+  qc:=1
+ EndIf
+ pa:=aa[1]
+ pb:=bb[1]
+ pc:=cc[1]
+© Compare leading terms before looking for finite roots.
+ ha:={}
+ If qa≠0 Then
+  ha:={"HA both y="&string(approx(pa/qa))}
+ ElseIf pa=0 Then
+  If qb≠0 Then
+   ha:={"HA both y="&string(approx(pb/qb))}
+  ElseIf pb=0 Then
+   If qc≠0 Then
+    ha:={"HA both y="&string(approx(pc/qc))}
+   EndIf
+  EndIf
+ EndIf
+ plain:={"No discontinuities found"}
+ If dim(ha)>0 Then
+  plain:=augment(plain,ha)
+ EndIf
+© A linear denominator has one root. A quadratic has at most two.
+ dbl:=0
+ If qa=0 Then
+  If qb=0 Then
+   If qc=0 Then
+    Return {"Denominator is zero everywhere"}
+   EndIf
+   Return plain
+  EndIf
+  roots:={(0-qc)/qb}
+ Else
+  disc:=qb^2-4*qa*qc
+  If disc<0 Then
+   Return plain
+  EndIf
+  If disc=0 Then
+   dbl:=1
+   roots:={(0-qb)/(2*qa)}
+  Else
+   z:=√(disc)
+   If qb<0 Then
+    z:=0-z
+   EndIf
+   z:=(0-qb-z)/2
+   roots:={min(z/qa,qc/z),max(z/qa,qc/z)}
+  EndIf
+ EndIf
+© Preserve the original exclusions even when factors cancel.
+ report:={}
+ tiny:=1/10^11
+ For j,1,dim(roots)
+  c:=roots[j]
+  If c≥lo Then
+   If c≤hi Then
+    locstr:=string(round(c,7))
+    msg:="VA x="&locstr
+    pval:=(pa*c+pb)*c+pc
+    mag:=abs(pa*c*c)+abs(pb*c)+abs(pc)
+    If abs(pval)≤tiny*mag Then
+     pder:=2*pa*c+pb
+     qder:=2*qa*c+qb
+     If dbl=0 Then
+      limval:=pder/qder
+      msg:="Hole ("&locstr&", "&string(round(limval,6))&")"
+     ElseIf abs(pder)≤tiny*(abs(2*pa*c)+abs(pb)) Then
+      limval:=pa/qa
+      msg:="Hole ("&locstr&", "&string(round(limval,6))&")"
+     EndIf
+    EndIf
+    report:=augment(report,{msg})
+   EndIf
+  EndIf
+ EndFor
+ If dim(report)=0 Then
+  Return plain
+ EndIf
+ If dim(ha)>0 Then
+  report:=augment(report,ha)
+ EndIf
+ Return report
+EndFunc

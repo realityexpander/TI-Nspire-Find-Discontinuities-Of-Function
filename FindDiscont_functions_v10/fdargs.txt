@@ -1,0 +1,44 @@
+Define LibPriv fdargs(s,nm)=Func
+© Find arguments used by a named function such as "sqrt(" or "tan(".
+© Nested parentheses are tracked so the complete argument is returned.
+ Local out,p,startv,op,j,lev,ch,good,pat,n
+ out:={}
+ pat:=nm&"("
+ startv:=1
+ n:=dim(s)
+ p:=inString(s,pat,startv)
+ While p>0
+  good:=1
+  If p>1 Then
+   ch:=mid(s,p-1,1)
+   If inString("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_",ch)>0 Then
+    good:=0
+   EndIf
+  EndIf
+  If good=1 Then
+   op:=p+dim(nm)
+   j:=op
+   lev:=0
+   While j≤n
+    ch:=mid(s,j,1)
+    If ch="(" Then
+     lev:=lev+1
+    ElseIf ch=")" Then
+     lev:=lev-1
+     If lev=0 Then
+      Exit
+     EndIf
+    EndIf
+    j:=j+1
+   EndWhile
+   If j≤n Then
+    If lev=0 Then
+     out:=augment(out,{mid(s,op+1,j-op-1)})
+    EndIf
+   EndIf
+  EndIf
+  startv:=p+1
+  p:=inString(s,pat,startv)
+ EndWhile
+ Return out
+EndFunc

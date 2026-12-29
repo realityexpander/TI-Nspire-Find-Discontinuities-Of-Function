@@ -1,0 +1,29 @@
+Define LibPriv fdclean(s)=Func
+© Normalize common keyboard and calculator forms.
+ Local i,o,ch
+ o:=""
+ i:=1
+ While i≤dim(s)
+  ch:=mid(s,i,1)
+  If ch="−" Then
+   ch:="-"
+  ElseIf mid(s,i,5)="sqrt(" Then
+   ch:="√"
+   i:=i+3
+  ElseIf ch="X" Then
+   ch:="x"
+  ElseIf inString("·×",ch)>0 Then
+   ch:="*"
+  ElseIf ch="÷" Then
+   ch:="/"
+  ElseIf mid(s,i,2)="pi" Then
+   ch:="π"
+   i:=i+1
+  EndIf
+  If ch≠" " Then
+   o:=o&ch
+  EndIf
+  i:=i+1
+ EndWhile
+ Return o
+EndFunc

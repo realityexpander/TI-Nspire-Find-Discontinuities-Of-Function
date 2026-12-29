@@ -1,0 +1,152 @@
+Define LibPub finddiscont(f,a,b)=Func
+© Main discontinuity detector for TI-Nspire CX II non-CAS.
+© Usage example:
+© finddiscont("(x^2-9)/(x-3)",-10,10)
+© The program combines structural candidate detection with numerical classification.
+ Local ops,s,dens,rr,arglist,nms,kinds
+ Local cx,ct,i,j,q,g,forcedv,tmp,tmpb
+ Local res,classid,report,msgv,locstr
+ If b≤a Then
+  Return "Use lower < upper"
+ EndIf
+ a:=approx(a)
+ b:=approx(b)
+ s:=fdclean(f)
+ If dim(s)=0 Then
+  Return "Enter a function of x"
+ EndIf
+© Handle low-degree rational expressions directly before any scanning.
+ ops:=fdcode(s)
+ If dim(ops)>0 Then
+  report:=fdrat(ops,a,b)
+  If dim(report)=1 Then
+   Return report[1]
+  EndIf
+  If dim(report)>1 Then
+   Return report
+  EndIf
+ Else
+  ops:=s
+ EndIf
+ cx:={}
+ ct:={}
+© Find denominator zeros because rational-function discontinuities occur there.
+ dens:=fddens(s)
+ If dim(dens)>0 Then
+  For i,1,dim(dens)
+   rr:=fdroots(dens[i],a,b)
+   If dim(rr)>0 Then
+    For j,1,dim(rr)
+     q:=fdidx(cx,rr[j])
+     If q=0 Then
+      cx:=augment(cx,{rr[j]})
+      ct:=augment(ct,{1})
+     Else
+      ct[q]:=1
+     EndIf
+    EndFor
+   EndIf
+  EndFor
+ EndIf
+© Search common Calculus I functions for structural singularities or domain boundaries.
+ nms:={"tan","sec","csc","cot","ln","log","√","arcsin","arccos"}
+ kinds:={1,1,2,2,3,3,4,5,5}
+ For i,1,dim(nms)
+  arglist:=fdargs(s,nms[i])
+  If dim(arglist)>0 Then
+   For j,1,dim(arglist)
+© Convert each function type into an expression whose zeros mark candidates.
+    If kinds[i]=1 Then
+     g:="cos("&arglist[j]&")"
+    ElseIf kinds[i]=2 Then
+     g:="sin("&arglist[j]&")"
+    ElseIf kinds[i]=3 Then
+     g:=arglist[j]
+    ElseIf kinds[i]=4 Then
+     g:=arglist[j]
+    Else
+     g:="("&arglist[j]&")^2-1"
+    EndIf
+    forcedv:=0
+© Trig reciprocal singularities and logarithm boundaries are forced candidates.
+    If kinds[i]≤3 Then
+     forcedv:=1
+    EndIf
+    rr:=fdroots(g,a,b)
+    If dim(rr)>0 Then
+     For q,1,dim(rr)
+      tmp:=fdidx(cx,rr[q])
+      If tmp=0 Then
+       cx:=augment(cx,{rr[q]})
+       ct:=augment(ct,{forcedv})
+      Else
+       If forcedv>ct[tmp] Then
+        ct[tmp]:=forcedv
+       EndIf
+      EndIf
+     EndFor
+    EndIf
+   EndFor
+  EndIf
+ EndFor
+© Run a general numerical scan to catch jumps and other sharp changes.
+ rr:=fdscan(ops,a,b,cx)
+ If rr[1]=0 Then
+  Return fdends(ops,{"Check input or real domain"})
+ EndIf
+ If dim(rr)>1 Then
+  For i,2,dim(rr)
+   q:=fdidx(cx,rr[i])
+   If q=0 Then
+    cx:=augment(cx,{rr[i]})
+    ct:=augment(ct,{0})
+   EndIf
+  EndFor
+ EndIf
+© Sort candidate locations from left to right.
+ If dim(cx)>1 Then
+  For i,1,dim(cx)-1
+   For j,i+1,dim(cx)
+    If cx[j]<cx[i] Then
+     tmp:=cx[i]
+     cx[i]:=cx[j]
+     cx[j]:=tmp
+     tmpb:=ct[i]
+     ct[i]:=ct[j]
+     ct[j]:=tmpb
+    EndIf
+   EndFor
+  EndFor
+ EndIf
+© Return one string or an ordered list for Notes.
+ report:={}
+ If dim(cx)>0 Then
+  For i,1,dim(cx)
+   res:=fdclass(ops,cx[i],a,b,ct[i])
+   classid:=res[1]
+   locstr:=string(round(cx[i],7))
+   msgv:=""
+   If classid=1 Then
+    msgv:="Hole ("&locstr&", "&string(round(res[4],6))&")"
+   ElseIf classid=2 Then
+    msgv:="Jump x="&locstr&" L="&string(round(res[2],5))&" R="&string(round(res[3],5))
+   ElseIf classid=3 Then
+    msgv:="VA x="&locstr
+    If res[4]>0 Then
+     msgv:=msgv&" (domain boundary)"
+    EndIf
+   ElseIf classid=4 Then
+    msgv:="Domain boundary x="&locstr
+   ElseIf classid=5 Then
+    msgv:="Oscillatory or unresolved x="&locstr
+   EndIf
+   If classid>0 Then
+    report:=augment(report,{msgv})
+   EndIf
+  EndFor
+ EndIf
+ If dim(report)=0 Then
+  report:={"No discontinuities found"}
+ EndIf
+ Return fdends(ops,report)
+EndFunc

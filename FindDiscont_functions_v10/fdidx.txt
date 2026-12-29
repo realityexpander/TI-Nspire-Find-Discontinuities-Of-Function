@@ -1,0 +1,15 @@
+Define LibPriv fdidx(xs,c)=Func
+© Search candidate list "xs" for a value close to "c".
+© This prevents duplicate discontinuity candidates.
+ Local i,t
+ If dim(xs)=0 Then
+  Return 0
+ EndIf
+ t:=1/10^(8)*(1+abs(c))
+ For i,1,dim(xs)
+  If abs(xs[i]-c)≤t Then
+   Return i
+  EndIf
+ EndFor
+ Return 0
+EndFunc
