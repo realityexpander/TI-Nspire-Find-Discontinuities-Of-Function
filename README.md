@@ -32,7 +32,7 @@ If you enter `"x+3"` instead, the original exclusion is gone. The scanner has no
 
 Use this setup to call the function from other documents and problems.
 
-1. Download [FindDiscont_v10.tns](./FindDiscont.tns). Keep the versioned original as a backup.
+1. Download [FindDiscont.tns](./FindDiscont.tns). Keep the versioned original as a backup.
 2. Rename a copy to **`finddiscont.tns`**. This makes the library name match the examples below. Check that the extension appears only once.
 3. Connect the handheld over USB. Use the TI-Nspire software to copy the renamed file into **My Documents → MyLib** on the handheld. Put it directly inside `MyLib`.
 4. On the handheld, open **My Documents**, press **doc**, then select **Refresh Libraries**. To use it on the computer too, place a copy in the computer's TI-Nspire `MyLib` folder and choose **Tools → Refresh Libraries** there.
