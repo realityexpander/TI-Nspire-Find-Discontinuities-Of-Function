@@ -1,4 +1,4 @@
-# FindDiscont for TI-Nspire CX II
+# Find Discontinuities (`finddiscont`) for TI-Nspire CX II NON-CAS and CAS
 
 <img width="472" height="353" alt="image" src="https://github.com/user-attachments/assets/4ceaacc3-b882-47fc-a2d3-6948dcfcb9cb" />
 
