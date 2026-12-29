@@ -4,7 +4,7 @@
 
 A graph can draw a line straight through a missing point. For example, $(x^2-9)/(x-3)$ looks like $y=x+3$, but the original denominator is zero at $x=3$. Run **`finddiscont()`** to locate the hole, even when the graph cursor skips it.
 
-[Calculator document](./FindDiscont_v10.tns) · [Source code ZIP](./FindDiscont_functions_v10.zip) · [Install in MyLib](#install-in-mylib) · [Examples](#examples) · [Function reference](#function-reference)
+[Calculator document](./FindDiscont_v10.tns) · [Install in MyLib](#install-in-mylib) · [Examples](#examples) · [Function reference](#function-reference)
 
 ## Quick start
 
@@ -156,7 +156,7 @@ The second factor approaches $1$ in both directions. The first factor is $-1$ on
 
 ## How the private functions work
 
-The [source archive](./FindDiscont_functions_v10.zip) contains one UTF-8 `.txt` file per definition. `finddiscont.txt` uses `LibPub`. The 16 helpers below use `LibPriv`. Install the `.tns` file for normal use. The text files are for reading, editing and comparing versions.
+The source code files contains one UTF-8 `.txt` file per definition. `finddiscont.txt` uses `LibPub`. The 16 helpers below use `LibPriv`. Install the `.tns` file for normal use. The text files are for reading, editing and comparing versions.
 
 ### Parse and evaluate
 
