@@ -1,8 +1,12 @@
 # FindDiscont for TI-Nspire CX II
 
-**Version 10 · Non-CAS · TI-Nspire BASIC**
+The problem this function suite solves is that the calculator graph can draw a line straight through a missing point. 
 
-A graph can draw a line straight through a missing point. For example, $(x^2-9)/(x-3)$ looks like $y=x+3$, but the original denominator is zero at $x=3$. Run **`finddiscont()`** to locate the hole, even when the graph cursor skips it.
+For example, $(x^2-9)/(x-3)$ looks like $y=x+3$, but the original denominator is zero at $x=3$. 
+
+Run **`finddiscont()`** to locate the hole, even when the graph cursor skips it.
+
+**Version 10 · Non-CAS · TI-Nspire BASIC**
 
 [Calculator document](./FindDiscont.tns) · [Install in MyLib](#install-in-mylib) · [Examples](#examples) · [Function reference](#function-reference)
 
