@@ -1,5 +1,8 @@
 # FindDiscont for TI-Nspire CX II
 
+<img width="472" height="353" alt="image" src="https://github.com/user-attachments/assets/4ceaacc3-b882-47fc-a2d3-6948dcfcb9cb" />
+
+
 The problem this function suite solves is that the calculator graph can draw a line straight through a missing point. 
 
 For example, $(x^2-9)/(x-3)$ looks like $y=x+3$, but the original denominator is zero at $x=3$. 
